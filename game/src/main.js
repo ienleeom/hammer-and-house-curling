@@ -321,15 +321,22 @@ function setupShot(kind) {
     state.hint = 'Hold Space to sweep: farther, straighter.';
     state.power = 0.42;
   } else if (kind === 'sweep') {
+    // Deliberately unlike cover: earlier end, different score and stone
+    // count, the sliding stone already at the edge of the house, and a
+    // long brush trail running most of the sheet behind it.
+    state.end = 2;
+    state.scores = { red: [0], yellow: [2] };
+    state.hammer = 'yellow';
+    state.thrown = { red: 7, yellow: 6 };
     put('yellow', 1036, 396, -1); put('red', 1076, 448); put('yellow', 990, 470, -1);
     put('red', 846, 330); put('yellow', 902, 486, -1);
-    const sliding = makeStone('red', 884, 400, 185, -6, 1);
+    const sliding = makeStone('red', 958, 398, 185, -6, 1);
     state.stones.push(sliding);
     state.activeStone = sliding;
     state.sweeping = true;
-    brushTrail(560, 438, 876, 402);
-    state.banner = 'SWEEP! HARD!';
-    state.message = 'Sweeping straightens the line and adds distance';
+    brushTrail(300, 446, 950, 400);
+    state.banner = 'SWEEP! SWEEP! HARD!';
+    state.message = 'End 2 — sweeping straightens the line and adds distance';
     state.hint = 'Brush marks show where the brooms have been.';
     state.power = 0.46;
   } else { // score
@@ -343,7 +350,8 @@ function setupShot(kind) {
 }
 
 function brushTrail(x0, y0, x1, y1) {
-  const steps = 26;
+  // Keep mark density roughly constant however long the trail is.
+  const steps = Math.max(26, Math.round(Math.hypot(x1 - x0, y1 - y0) / 18));
   for (let i = 0; i < steps; i++) {
     const t = i / (steps - 1);
     state.brushMarks.push({
@@ -358,3 +366,27 @@ function brushTrail(x0, y0, x1, y1) {
 if (shotMode) setupShot(shotMode);
 else resetGame();
 requestAnimationFrame(frame);
+
+// ---- screenshot export (?shot=cover|sweep|score&export=1) -------------------
+// After the preset scene has rendered for ~800ms, download the 1280x800
+// canvas as a PNG so demo screenshots come from the game's own renderer.
+const SHOT_EXPORT_FILES = {
+  cover: '1-cover.png',
+  sweep: '2-sweeping.png',
+  score: '3-scoreboard.png',
+};
+if (params.get('export') === '1' && SHOT_EXPORT_FILES[shotMode]) {
+  setTimeout(() => {
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = SHOT_EXPORT_FILES[shotMode];
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  }, 800);
+}
