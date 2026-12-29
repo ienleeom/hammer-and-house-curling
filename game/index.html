@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hammer &amp; House — top-down curling</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a1a2c; color: #e8f2fb;
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800;
+           touch-action: none; cursor: crosshair; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+              padding: 12px 16px 4px; }
+  button { background: #17456e; color: #fff; border: 1px solid #3d7ab5;
+           border-radius: 8px; padding: 9px 16px; font-size: 15px; font-weight: 700;
+           cursor: pointer; }
+  button:hover { background: #1f5a8f; }
+  details { padding: 8px 16px 22px; line-height: 1.55; font-size: 15px; color: #c6dcee; }
+  summary { cursor: pointer; font-weight: 800; color: #fff; font-size: 16px; }
+  details b { color: #ffd166; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="game" width="1280" height="800"
+          aria-label="Hammer and House curling game. Aim with the mouse, hold and release to throw."></canvas>
+  <div class="controls">
+    <button id="restartBtn" type="button">Restart match</button>
+    <button id="curlBtn" type="button">Flip handle (Q/E)</button>
+    <button id="soundBtn" type="button">Sound: on</button>
+  </div>
+  <details open>
+    <summary>How to play</summary>
+    <p>You are <b>Red</b>; Yellow is the AI skip. A match is <b>4 ends</b>, 8 stones per
+    team per end, delivered alternately from the hack on the left toward the house.
+    The team with <b>hammer</b> throws last in the end. Whoever scores an end throws
+    first in the next one (the other team gets hammer); a blank end keeps hammer
+    where it is. Only the team with the stone closest to the button scores — one
+    point for each of its stones closer than the opponent's best.</p>
+    <p><b>Aim</b> with the mouse (dashed line previews the curl), choose the handle with
+    <b>Q/E</b> — clockwise curls the stone down-screen, counter-clockwise up-screen —
+    then <b>hold</b> the mouse button or Space to charge power and <b>release</b> to
+    deliver. Arrow keys fine-aim and set power; Enter throws. While your stone slides,
+    <b>sweep</b> by holding Space or the mouse button: sweeping makes the stone run
+    farther and curl less, and leaves brush marks on the ice. Use draw weight to stop
+    in the house, take-out weight to remove Yellow stones.</p>
+    <p>Stones that stop short of the <b>hog line</b> untouched, or finish fully past the
+    <b>back line</b> or a side line, are removed. Simplified <b>free guard zone</b>:
+    during the first four stones of an end, an opponent guard between the hog line and
+    the tee cannot be removed from play — knock it out and it is restored while your
+    delivered stone is removed instead. <b>M</b> mutes the synthesized ice sounds,
+    <b>R</b> restarts. Everything runs offline; no network requests.</p>
+  </details>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
