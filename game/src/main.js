@@ -377,6 +377,13 @@ const SHOT_EXPORT_FILES = {
 };
 if (params.get('export') === '1' && SHOT_EXPORT_FILES[shotMode]) {
   setTimeout(() => {
+    // Also show the PNG in the page so it can be downloaded directly from
+    // the browser even if the automatic download is blocked.
+    const img = document.createElement('img');
+    img.id = 'shot-export';
+    img.alt = SHOT_EXPORT_FILES[shotMode];
+    img.src = canvas.toDataURL('image/png');
+    canvas.after(img);
     canvas.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
